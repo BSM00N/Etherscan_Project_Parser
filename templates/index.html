@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etherscan Code Fetcher | Web3 Bug Bounty</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">⛓️</span>
+                <h1>Etherscan Code Fetcher</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-ghost" id="settingsBtn">
+                    <span>⚙️</span> Settings
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Fetch Form Card -->
+            <section class="card fetch-card">
+                <div class="card-header">
+                    <h2>📥 Fetch Contract</h2>
+                    <p class="subtitle">Download verified smart contract source code</p>
+                </div>
+
+                <form id="fetchForm" class="fetch-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="projectName">Project Name</label>
+                            <input type="text" id="projectName" placeholder="e.g., Uniswap_V3" autocomplete="off">
+                            <span class="hint">Contracts will be saved in this folder</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="network">Network</label>
+                            <select id="network">
+                                <option value="ethereum">Ethereum Mainnet</option>
+                                <option value="arbitrum">Arbitrum One</option>
+                                <option value="optimism">Optimism</option>
+                                <option value="polygon">Polygon</option>
+                                <option value="base">Base</option>
+                                <option value="bsc">BNB Smart Chain</option>
+                                <option value="sepolia">Sepolia Testnet</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contractAddress">Contract Address</label>
+                        <div class="input-with-icon">
+                            <input type="text" id="contractAddress" placeholder="0x..." autocomplete="off">
+                            <span class="validation-icon" id="validationIcon"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="checkProxy" checked>
+                            <span class="checkmark"></span>
+                            Auto-detect Proxy Implementation
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-large" id="fetchBtn">
+                        <span class="btn-text">Fetch Contract</span>
+                        <span class="btn-loading hidden">
+                            <span class="spinner"></span> Fetching...
+                        </span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Batch Upload Card -->
+            <section class="card batch-card">
+                <div class="card-header">
+                    <h2>📦 Batch Fetch</h2>
+                    <p class="subtitle">Upload file or paste multiple addresses</p>
+                </div>
+
+                <form id="batchForm" class="batch-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="batchProjectName">Project Name</label>
+                            <input type="text" id="batchProjectName" placeholder="e.g., Aave_V3" autocomplete="off">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="batchNetwork">Network</label>
+                            <select id="batchNetwork">
+                                <option value="ethereum">Ethereum Mainnet</option>
+                                <option value="arbitrum">Arbitrum One</option>
+                                <option value="optimism">Optimism</option>
+                                <option value="polygon">Polygon</option>
+                                <option value="base">Base</option>
+                                <option value="bsc">BNB Smart Chain</option>
+                                <option value="sepolia">Sepolia Testnet</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Addresses (one per line)</label>
+                        <textarea id="batchAddresses" rows="5" placeholder="0x1234...
+0x5678...
+0x9abc..."></textarea>
+                    </div>
+
+                    <div class="upload-zone" id="uploadZone">
+                        <input type="file" id="fileInput" accept=".txt,.csv" hidden>
+                        <div class="upload-content">
+                            <span class="upload-icon">📄</span>
+                            <p>Drag & drop a file here, or <span class="link">browse</span></p>
+                            <span class="upload-hint">Accepts .txt or .csv (one address per line)</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-secondary btn-large" id="batchBtn">
+                        <span class="btn-text">Fetch All Contracts</span>
+                        <span class="btn-loading hidden">
+                            <span class="spinner"></span> Processing...
+                        </span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Bounty Parser Card -->
+            <section class="card bounty-card">
+                <div class="card-header">
+                    <h2>🎯 Bug Bounty Parser</h2>
+                    <p class="subtitle">Parse Code4rena bounty pages to extract all contracts</p>
+                </div>
+
+                <form id="bountyForm" class="bounty-form">
+                    <div class="form-group">
+                        <label for="bountyUrl">Bug Bounty URL</label>
+                        <input type="url" id="bountyUrl" placeholder="https://code4rena.com/bounties/..."
+                            autocomplete="off">
+                        <span class="hint">Supports Code4rena bounty pages</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-large" id="parseBtn">
+                        <span class="btn-text">🔍 Parse Contracts</span>
+                        <span class="btn-loading hidden">
+                            <span class="spinner"></span> Parsing...
+                        </span>
+                    </button>
+                </form>
+
+                <!-- Parsed Contracts Preview -->
+                <div class="parsed-contracts hidden" id="parsedContracts">
+                    <div class="parsed-header">
+                        <h3 id="parsedProjectName">Project Contracts</h3>
+                        <span class="parsed-count" id="parsedCount">0 contracts</span>
+                    </div>
+
+                    <div class="network-groups" id="networkGroups"></div>
+
+                    <div class="parsed-actions">
+                        <button class="btn btn-primary btn-large" id="fetchAllBountyBtn">
+                            <span class="btn-text">📥 Fetch All Supported Contracts</span>
+                            <span class="btn-loading hidden">
+                                <span class="spinner"></span> Fetching...
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="card results-card hidden" id="resultsCard">
+                <div class="card-header">
+                    <h2>✅ Results</h2>
+                </div>
+                <div class="results-content" id="resultsContent"></div>
+            </section>
+
+            <!-- Projects List -->
+            <section class="card projects-card">
+                <div class="card-header">
+                    <h2>📁 Downloaded Projects</h2>
+                    <button class="btn btn-ghost btn-small" id="refreshProjects">
+                        🔄 Refresh
+                    </button>
+                </div>
+                <div class="projects-list" id="projectsList">
+                    <div class="empty-state">
+                        <span>📭</span>
+                        <p>No projects yet. Fetch some contracts to get started!</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Settings Modal -->
+        <div class="modal hidden" id="settingsModal">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>⚙️ Settings</h3>
+                    <button class="btn btn-ghost btn-icon" id="closeSettings">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="apiKey">Etherscan API Key</label>
+                        <input type="password" id="apiKey" placeholder="Enter your API key">
+                        <span class="hint">Get your free API key at <a href="https://etherscan.io/myapikey"
+                                target="_blank">etherscan.io</a></span>
+                    </div>
+                    <div class="api-status" id="apiStatus"></div>
+
+                    <hr style="border: none; border-top: 1px solid var(--border-color); margin: var(--spacing-lg) 0;">
+
+                    <div class="form-group">
+                        <label for="downloadPath">📂 Download Directory</label>
+                        <input type="text" id="downloadPath" placeholder="e.g., /Users/username/projects">
+                        <span class="hint">Leave empty to use default (./downloads)</span>
+                    </div>
+                    <div class="path-status" id="pathStatus"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" id="saveSettings">Save Settings</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div class="toast-container" id="toastContainer"></div>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+
+</html>
